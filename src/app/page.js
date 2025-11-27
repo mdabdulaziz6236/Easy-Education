@@ -1,65 +1,62 @@
+"use client";
+import Link from "next/link";
 import Image from "next/image";
+import useSWR from "swr";
 
-export default function Home() {
+const API = process.env.NEXT_PUBLIC_API_URL;
+const fetcher = (url) => fetch(url).then(res => res.json());
+
+export default function LandingPage() {
+
+
+  const { data: courses } = useSWR(`${API}/courses?limit=6`, fetcher);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-black text-gray-900 dark:text-gray-100 min-h-screen">
+
+
+      {/* Hero */}
+      <section className="max-w-7xl mx-auto px-4 py-20 text-center">
+        <h1 className="text-5xl font-extrabold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 dark:from-cyan-400 dark:to-indigo-400">
+          Learn Anytime, Anywhere
+        </h1>
+        <p className="text-lg mb-6 text-gray-700 dark:text-gray-300">Access hundreds of courses online and boost your career.</p>
+        <Link href="/courses" className="btn btn-lg bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 dark:from-cyan-400 dark:to-indigo-400 text-white hover:scale-105 transition">Get Started</Link>
+      </section>
+
+      {/* Courses */}
+      <section className="max-w-7xl mx-auto px-4 py-16">
+        <h2 className="text-3xl font-bold mb-8 text-center">Popular Courses</h2>
+        <div className="grid md:grid-cols-3 gap-8">
+          {!courses ? (
+            <p>Loading courses...</p>
+          ) : courses.length === 0 ? (
+            <p>No courses found.</p>
+          ) : courses.map(c => (
+            <div key={c._id} className="bg-white dark:bg-gray-800 rounded-2xl shadow hover:shadow-xl transition overflow-hidden">
+              <Image src={c.image || "/images/course-sample.jpg"} alt={c.title} width={500} height={250} className="w-full h-48 object-cover hover:scale-105 transition-transform" />
+              <div className="p-4">
+                <h3 className="font-semibold text-lg mb-2">{c.title}</h3>
+                <p className="text-gray-700 dark:text-gray-300 line-clamp-2 mb-2">{c.shortDescription}</p>
+                <div className="flex justify-between items-center">
+                  <span className="font-bold text-indigo-600 dark:text-cyan-400">{c.price ? `$${c.price}` : "Free"}</span>
+                  <Link href={`/courses/${c._id}`} className="btn btn-sm bg-indigo-600 dark:bg-cyan-400 text-white dark:text-gray-900 hover:scale-105 transition">Details</Link>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </section>
+
+      {/* Banner / CTA */}
+      <section className="max-w-7xl my-10 mx-auto px-4 py-20 text-center bg-indigo-600 dark:bg-cyan-400 text-white rounded-2xl shadow-lg">
+        <h2 className="text-4xl font-bold mb-4">Start Learning Today!</h2>
+        <p className="mb-6">Sign up and access all courses immediately.</p>
+        <Link href="/register" className="btn btn-lg bg-white text-indigo-600 dark:text-gray-900 hover:scale-105 transition">Register Now</Link>
+      </section>
+
+
+
     </div>
   );
 }
