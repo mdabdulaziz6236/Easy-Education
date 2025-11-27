@@ -1,8 +1,9 @@
 import "./globals.css";
-import Navbar from "../components/Navbar";
+
 import Providers from "@/components/provider";
 import { ThemeProvider } from "next-themes";
 import Footer from "@/components/footer";
+import Navbar from "@/components/navbar";
 
 export const metadata = {
   title: "Easy Education",
